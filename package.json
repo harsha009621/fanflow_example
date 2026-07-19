@@ -1,0 +1,10 @@
+{
+  "name": "fanflow-stadium-copilot",
+  "version": "1.0.0",
+  "description": "GenAI stadium companion prototype for FIFA World Cup 2026 venues",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT"
+}
