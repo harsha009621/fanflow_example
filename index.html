@@ -2,338 +2,176 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FanFlow — GenAI Stadium Copilot</title>
+<meta name="description" content="FanFlow: a GenAI stadium companion for fans and operations staff at FIFA World Cup 2026 venues.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Archivo:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --night:#0B1D26;
-    --night-2:#122834;
-    --pitch:#1F4B36;
-    --pitch-2:#296B4A;
-    --pitch-line: rgba(245,247,242,0.16);
-    --floodlight:#F5F7F2;
-    --gold:#E8B923;
-    --gold-dim:#8A6A16;
-    --red:#D64541;
-    --red-dim:#5C2321;
-    --ink:#0B1D26;
-    --ink-soft: rgba(245,247,242,0.62);
-    --ink-faint: rgba(245,247,242,0.38);
-    --panel: #16303F;
-    --panel-line: rgba(245,247,242,0.10);
-  }
-  *{box-sizing:border-box;}
-  body{margin:0;background:var(--night);font-family:'Archivo',sans-serif;color:var(--floodlight);}
-  .wrap{max-width:1040px;margin:0 auto;padding:0 0 40px;}
-
-  /* header / scoreboard */
-  .scoreboard{
-    background:linear-gradient(180deg,var(--night-2),var(--night));
-    border-bottom:2px solid var(--gold-dim);
-    padding:18px 24px 16px;
-  }
-  .sb-top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;}
-  .sb-mark{font-family:'Teko',sans-serif;font-weight:700;font-size:34px;letter-spacing:0.5px;line-height:1;color:var(--floodlight);}
-  .sb-mark span{color:var(--gold);}
-  .sb-sub{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1.5px;color:var(--ink-faint);text-transform:uppercase;margin-top:4px;}
-  .sb-clock{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);text-align:right;}
-  .sb-clock b{color:var(--gold);font-weight:500;}
-
-  .lens-toggle{display:flex;gap:6px;margin-top:16px;background:rgba(0,0,0,0.25);padding:4px;border-radius:999px;width:fit-content;}
-  .lens-btn{
-    font-family:'Archivo',sans-serif;font-weight:700;font-size:13px;letter-spacing:0.3px;
-    padding:9px 20px;border-radius:999px;border:none;cursor:pointer;background:transparent;color:var(--ink-soft);
-    transition:background .18s ease, color .18s ease;
-  }
-  .lens-btn.active{background:var(--gold);color:#2A1E04;}
-
-  /* sections */
-  .grid{display:grid;grid-template-columns:1.05fr 1fr;gap:18px;padding:20px 20px 0;}
-  @media (max-width:760px){.grid{grid-template-columns:1fr;}}
-
-  .card{background:var(--panel);border:1px solid var(--panel-line);border-radius:10px;padding:18px 18px 20px;}
-  .card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
-  .card-title{font-family:'Teko',sans-serif;font-weight:600;font-size:20px;letter-spacing:0.4px;text-transform:uppercase;color:var(--floodlight);}
-  .card-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1.4px;color:var(--gold);text-transform:uppercase;}
-
-  /* stadium pulse */
-  .pulse-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;}
-  .legend{display:flex;gap:14px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-soft);flex-wrap:wrap;justify-content:center;}
-  .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px;}
-  .ai-note{
-    margin-top:12px;font-size:12.5px;line-height:1.55;color:var(--ink-soft);
-    border-left:2px solid var(--gold);padding:6px 0 6px 12px;
-  }
-  .ai-note b{color:var(--gold);font-weight:600;}
-
-  /* quick actions */
-  .actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px;}
-  .action{
-    background:rgba(245,247,242,0.04);border:1px solid var(--panel-line);border-radius:8px;
-    padding:12px 12px;cursor:pointer;text-align:left;color:var(--floodlight);font-family:'Archivo',sans-serif;
-    transition:border-color .15s ease, background .15s ease;
-  }
-  .action:hover{border-color:var(--gold-dim);background:rgba(232,185,35,0.06);}
-  .action .a-title{font-weight:700;font-size:13px;margin-bottom:3px;}
-  .action .a-sub{font-size:11px;color:var(--ink-faint);}
-
-  /* chat */
-  .chat-body{display:flex;flex-direction:column;gap:10px;max-height:280px;overflow-y:auto;padding-right:2px;margin-bottom:12px;}
-  .bubble{max-width:84%;font-size:13px;line-height:1.5;padding:9px 12px;border-radius:10px;}
-  .bubble.user{align-self:flex-end;background:var(--gold);color:#2A1E04;font-weight:500;border-bottom-right-radius:2px;}
-  .bubble.ai{align-self:flex-start;background:rgba(245,247,242,0.06);color:var(--ink-soft);border:1px solid var(--panel-line);border-bottom-left-radius:2px;}
-  .bubble.ai b{color:var(--floodlight);}
-  .langs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
-  .lang-chip{
-    font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:4px 9px;border-radius:999px;
-    border:1px solid var(--panel-line);background:transparent;color:var(--ink-soft);cursor:pointer;
-  }
-  .lang-chip.active{border-color:var(--gold);color:var(--gold);}
-  .chat-input{display:flex;gap:8px;}
-  .chat-input input{
-    flex:1;background:rgba(0,0,0,0.22);border:1px solid var(--panel-line);border-radius:8px;
-    padding:10px 12px;color:var(--floodlight);font-size:13px;font-family:'Archivo',sans-serif;
-  }
-  .chat-input input::placeholder{color:var(--ink-faint);}
-  .chat-input button{
-    background:var(--gold);border:none;border-radius:8px;padding:0 16px;font-weight:700;font-size:13px;cursor:pointer;color:#2A1E04;
-  }
-
-  /* ops lens */
-  .feed-item{border-bottom:1px solid var(--panel-line);padding:11px 0;}
-  .feed-item:last-child{border-bottom:none;}
-  .feed-top{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
-  .sev{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:1px;padding:2px 7px;border-radius:4px;text-transform:uppercase;font-weight:600;}
-  .sev.high{background:rgba(214,69,65,0.18);color:#F19794;}
-  .sev.med{background:rgba(232,185,35,0.16);color:var(--gold);}
-  .sev.low{background:rgba(41,107,74,0.28);color:#7FD1A6;}
-  .feed-loc{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-faint);}
-  .feed-title{font-size:13px;font-weight:700;margin:0 0 3px;}
-  .feed-ai{font-size:12px;color:var(--ink-soft);line-height:1.5;}
-  .feed-ai b{color:var(--floodlight);}
-
-  .kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
-  .kpi{background:rgba(245,247,242,0.04);border:1px solid var(--panel-line);border-radius:8px;padding:10px 12px;}
-  .kpi-label{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:1px;color:var(--ink-faint);text-transform:uppercase;}
-  .kpi-val{font-family:'Teko',sans-serif;font-weight:700;font-size:26px;color:var(--floodlight);line-height:1.2;}
-  .kpi-val.warn{color:var(--gold);}
-
-  .gen-btn{
-    width:100%;background:transparent;border:1px solid var(--gold-dim);color:var(--gold);
-    padding:10px;border-radius:8px;font-weight:700;font-size:12.5px;letter-spacing:0.3px;cursor:pointer;
-    font-family:'Archivo',sans-serif;text-transform:uppercase;
-  }
-  .gen-btn:hover{background:rgba(232,185,35,0.08);}
-  .rec-card{
-    margin-top:12px;background:rgba(232,185,35,0.05);border:1px solid var(--gold-dim);border-radius:8px;
-    padding:12px 13px;font-size:12.5px;line-height:1.6;color:var(--ink-soft);display:none;
-  }
-  .rec-card.show{display:block;}
-  .rec-card b{color:var(--floodlight);}
-  .rec-tag{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:1px;color:var(--gold);text-transform:uppercase;margin-bottom:6px;display:block;}
-
-  .hidden{display:none !important;}
-  ::-webkit-scrollbar{width:6px;}
-  ::-webkit-scrollbar-thumb{background:var(--panel-line);border-radius:4px;}
-</style>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div class="wrap">
 
-  <div class="scoreboard">
+  <header class="scoreboard">
     <div class="sb-top">
       <div>
-        <div class="sb-mark">FAN<span>FLOW</span></div>
-        <div class="sb-sub">GenAI stadium copilot · FIFA World Cup 2026</div>
+        <p class="sb-mark">FAN<span>FLOW</span></p>
+        <p class="sb-sub">GenAI stadium copilot · FIFA World Cup 2026</p>
       </div>
-      <div class="sb-clock">
-        MetLife Stadium · Gate D&nbsp;&nbsp;|&nbsp;&nbsp;Kickoff <b>18:42</b><br>
-        Occupancy <b id="occ-mini">71%</b>
-      </div>
+      <p class="sb-clock">
+        MetLife Stadium · Gate D<br>
+        Kickoff <b>18:42</b> · Occupancy <b>71%</b>
+      </p>
     </div>
-    <div class="lens-toggle">
-      <button class="lens-btn active" id="btn-fan" onclick="setLens('fan')">Fan lens</button>
-      <button class="lens-btn" id="btn-ops" onclick="setLens('ops')">Ops lens</button>
-    </div>
-  </div>
 
-  <!-- FAN LENS -->
-  <div id="lens-fan" class="grid">
-    <div class="card">
-      <div class="card-h">
-        <div><div class="card-eyebrow">Live sensor fusion</div><div class="card-title">Stadium pulse</div></div>
-      </div>
-      <div class="pulse-wrap">
-        <svg viewBox="0 0 300 260" width="100%" style="max-width:300px;">
-          <ellipse cx="150" cy="130" rx="70" ry="46" fill="#234D35" stroke="var(--pitch-line)" stroke-width="1.5"/>
-          <line x1="150" y1="84" x2="150" y2="176" stroke="var(--pitch-line)" stroke-width="1.5"/>
-          <circle cx="150" cy="130" r="16" fill="none" stroke="var(--pitch-line)" stroke-width="1.5"/>
-          <!-- ring sections: id=sec1..sec8 -->
-          <g id="ring" font-family="IBM Plex Mono" font-size="8" fill="var(--ink-faint)">
-            <path id="sec1" d="M150,20 A110,110 0 0,1 227,53 L192,88 A62,62 0 0,0 150,68 Z"/>
-            <path id="sec2" d="M227,53 A110,110 0 0,1 260,130 L212,130 A62,62 0 0,0 192,88 Z"/>
-            <path id="sec3" d="M260,130 A110,110 0 0,1 227,207 L192,172 A62,62 0 0,0 212,130 Z"/>
-            <path id="sec4" d="M227,207 A110,110 0 0,1 150,240 L150,192 A62,62 0 0,0 192,172 Z"/>
-            <path id="sec5" d="M150,240 A110,110 0 0,1 73,207 L108,172 A62,62 0 0,0 150,192 Z"/>
-            <path id="sec6" d="M73,207 A110,110 0 0,1 40,130 L88,130 A62,62 0 0,0 108,172 Z"/>
-            <path id="sec7" d="M40,130 A110,110 0 0,1 73,53 L108,88 A62,62 0 0,0 88,130 Z"/>
-            <path id="sec8" d="M73,53 A110,110 0 0,1 150,20 L150,68 A62,62 0 0,0 108,88 Z"/>
-          </g>
-          <text x="150" y="55" text-anchor="middle" fill="#7FD1A6" font-family="IBM Plex Mono" font-size="9">A</text>
-          <text x="238" y="95" text-anchor="middle" fill="#F19794" font-family="IBM Plex Mono" font-size="9">B</text>
-          <text x="238" y="168" text-anchor="middle" fill="var(--gold)" font-family="IBM Plex Mono" font-size="9">C</text>
-          <text x="150" y="228" text-anchor="middle" fill="#7FD1A6" font-family="IBM Plex Mono" font-size="9">D</text>
-          <text x="62" y="168" text-anchor="middle" fill="#7FD1A6" font-family="IBM Plex Mono" font-size="9">E</text>
-          <text x="62" y="95" text-anchor="middle" fill="var(--gold)" font-family="IBM Plex Mono" font-size="9">F</text>
-        </svg>
-        <div class="legend">
-          <span><i style="background:#7FD1A6"></i>Clear (&lt;5 min)</span>
-          <span><i style="background:var(--gold)"></i>Building (10&ndash;15 min)</span>
-          <span><i style="background:#F19794"></i>Congested (18+ min)</span>
+    <div class="lens-toggle" role="group" aria-label="Choose view">
+      <button type="button" id="btn-fan" class="lens-btn" aria-pressed="true">Fan lens</button>
+      <button type="button" id="btn-ops" class="lens-btn" aria-pressed="false">Ops lens</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- FAN LENS -->
+    <section id="lens-fan" class="grid" aria-label="Fan view">
+      <div class="card">
+        <div class="card-h">
+          <div>
+            <p class="card-eyebrow">Live sensor fusion</p>
+            <h2 class="card-title">Stadium pulse</h2>
+          </div>
         </div>
-        <div class="ai-note">
-          <b>AI advisory:</b> Gate B queue is 18 min and rising after the Metro Line 2 arrival. Fans entering from the north concourse are being rerouted to Gate F (4 min wait). Signage and push notifications updated automatically.
+        <div class="pulse-wrap">
+          <svg viewBox="0 0 300 260" width="100%" style="max-width:300px" role="img" aria-labelledby="pulse-title pulse-desc">
+            <title id="pulse-title">Live gate wait times</title>
+            <desc id="pulse-desc">A top-down stadium map showing six gates color-coded by current wait time, generated from live turnstile and camera sensor data.</desc>
+            <ellipse cx="150" cy="130" rx="70" ry="46" fill="#234D35" stroke="var(--pitch-line)" stroke-width="1.5"></ellipse>
+            <line x1="150" y1="84" x2="150" y2="176" stroke="var(--pitch-line)" stroke-width="1.5"></line>
+            <circle cx="150" cy="130" r="16" fill="none" stroke="var(--pitch-line)" stroke-width="1.5"></circle>
+
+            <circle id="sec1" cx="150" cy="30" r="15" stroke="#0B1D26" stroke-width="2"></circle>
+            <text id="sec1-label" x="150" y="34" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" font-weight="700">A</text>
+
+            <circle id="sec2" cx="237" cy="80" r="15" stroke="#0B1D26" stroke-width="2"></circle>
+            <text id="sec2-label" x="237" y="84" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" font-weight="700">B</text>
+
+            <circle id="sec3" cx="237" cy="180" r="15" stroke="#0B1D26" stroke-width="2"></circle>
+            <text id="sec3-label" x="237" y="184" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" font-weight="700">C</text>
+
+            <circle id="sec4" cx="150" cy="230" r="15" stroke="#0B1D26" stroke-width="2"></circle>
+            <text id="sec4-label" x="150" y="234" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" font-weight="700">D</text>
+
+            <circle id="sec5" cx="63" cy="180" r="15" stroke="#0B1D26" stroke-width="2"></circle>
+            <text id="sec5-label" x="63" y="184" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" font-weight="700">E</text>
+
+            <circle id="sec6" cx="63" cy="80" r="15" stroke="#0B1D26" stroke-width="2"></circle>
+            <text id="sec6-label" x="63" y="84" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" font-weight="700">F</text>
+          </svg>
+          <ul class="legend">
+            <li><i style="background:#7FD1A6"></i>Clear (0&ndash;9 min)</li>
+            <li><i style="background:#E8B923"></i>Building (10&ndash;16 min)</li>
+            <li><i style="background:#F19794"></i>Congested (17+ min)</li>
+          </ul>
+          <p class="ai-note"><b>AI advisory:</b> <span id="ai-advisory-text">Calculating current gate conditions…</span></p>
         </div>
       </div>
-    </div>
 
-    <div class="card">
-      <div class="card-h">
-        <div><div class="card-eyebrow">Multilingual concierge</div><div class="card-title">Ask FanFlow</div></div>
-      </div>
-      <div class="langs">
-        <button class="lang-chip active">EN</button>
-        <button class="lang-chip">ES</button>
-        <button class="lang-chip">PT</button>
-        <button class="lang-chip">FR</button>
-        <button class="lang-chip">AR</button>
-        <button class="lang-chip">中文</button>
-      </div>
-      <div class="chat-body" id="chat-body">
-        <div class="bubble user">Where's the nearest accessible restroom to section 214?</div>
-        <div class="bubble ai"><b>FanFlow:</b> Step-free restroom is 40m along the Concourse D ramp, past the merchandise stand. I've added it to your route — 2 min walk, no stairs.</div>
-      </div>
-      <div class="chat-input">
-        <input type="text" id="chat-in" placeholder="Ask in any language…" onkeydown="if(event.key==='Enter')sendChat()">
-        <button onclick="sendChat()">Ask</button>
-      </div>
-      <div class="actions">
-        <button class="action" onclick="quickAsk('nav')"><div class="a-title">Navigate to seat</div><div class="a-sub">Section, row, fastest gate</div></button>
-        <button class="action" onclick="quickAsk('access')"><div class="a-title">Accessible route</div><div class="a-sub">Step-free + quiet zones</div></button>
-        <button class="action" onclick="quickAsk('transit')"><div class="a-title">Transit & parking</div><div class="a-sub">Live delays, rideshare</div></button>
-        <button class="action" onclick="quickAsk('green')"><div class="a-title">Green route</div><div class="a-sub">Lowest-carbon option</div></button>
-      </div>
-    </div>
-  </div>
+      <div class="card">
+        <div class="card-h">
+          <div>
+            <p class="card-eyebrow">Multilingual concierge</p>
+            <h2 class="card-title">Ask FanFlow</h2>
+          </div>
+        </div>
+        <div class="langs" role="group" aria-label="Choose language">
+          <button type="button" class="lang-chip" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-chip" data-lang="es" aria-pressed="false">ES</button>
+          <button type="button" class="lang-chip" data-lang="pt" aria-pressed="false">PT</button>
+          <button type="button" class="lang-chip" data-lang="fr" aria-pressed="false">FR</button>
+          <button type="button" class="lang-chip" data-lang="ar" aria-pressed="false">AR</button>
+          <button type="button" class="lang-chip" data-lang="zh" aria-pressed="false">中文</button>
+        </div>
 
-  <!-- OPS LENS -->
-  <div id="lens-ops" class="grid hidden">
-    <div class="card">
-      <div class="card-h">
-        <div><div class="card-eyebrow">Command center</div><div class="card-title">Live ops feed</div></div>
-      </div>
-      <div class="feed-item">
-        <div class="feed-top"><span class="sev high">High</span><span class="feed-loc">GATE B · 17:58</span></div>
-        <div class="feed-title">Queue exceeding 15-min threshold</div>
-        <div class="feed-ai"><b>AI summary:</b> Turnstile throughput dropped 30% after a scanner fault at lane 3. 6 radio reports correlate. Recommend redirecting arrivals to Gate F and dispatching a technician.</div>
-      </div>
-      <div class="feed-item">
-        <div class="feed-top"><span class="sev med">Medium</span><span class="feed-loc">CONCOURSE B · 17:52</span></div>
-        <div class="feed-title">Concession line backing into walkway</div>
-        <div class="feed-ai"><b>AI summary:</b> Camera analytics flag a 40m queue outside Stand 12 blocking through-traffic. Pattern matches last home game at this kickoff time.</div>
-      </div>
-      <div class="feed-item">
-        <div class="feed-top"><span class="sev low">Low</span><span class="feed-loc">LOT C · 17:45</span></div>
-        <div class="feed-title">Rideshare pickup congestion easing</div>
-        <div class="feed-ai"><b>AI summary:</b> Wait times down from 12 to 5 min after the AI-suggested pickup zone split took effect at 17:30.</div>
-      </div>
-    </div>
+        <div id="chat-body" class="chat-body" role="log" aria-live="polite" aria-label="Conversation with FanFlow assistant">
+          <div class="bubble user">Where's the nearest accessible restroom to section 214?</div>
+          <div class="bubble ai"><b>FanFlow:</b> Step-free restroom is 40m along the Concourse D ramp, past the merchandise stand. I've added it to your route — 2 min walk, no stairs.</div>
+        </div>
 
-    <div class="card">
-      <div class="card-h">
-        <div><div class="card-eyebrow">Decision support</div><div class="card-title">Recommendations</div></div>
-      </div>
-      <div class="kpi-row">
-        <div class="kpi"><div class="kpi-label">Occupancy</div><div class="kpi-val">71%</div></div>
-        <div class="kpi"><div class="kpi-label">Avg. gate wait</div><div class="kpi-val warn">11 min</div></div>
-        <div class="kpi"><div class="kpi-label">Open incidents</div><div class="kpi-val warn">3</div></div>
-      </div>
-      <button class="gen-btn" onclick="generateRec()">Generate recommendation ↗</button>
-      <div class="rec-card" id="rec-card"></div>
-      <button class="gen-btn" style="margin-top:10px;" onclick="generateBrief()">Draft volunteer briefing ↗</button>
-      <div class="rec-card" id="brief-card"></div>
-    </div>
-  </div>
+        <label for="chat-in" class="sr-only">Ask FanFlow a question</label>
+        <div class="chat-input">
+          <input type="text" id="chat-in" placeholder="Ask in any language…" maxlength="300">
+          <button type="button" id="chat-send">Ask</button>
+        </div>
 
+        <div class="actions">
+          <button type="button" class="action" data-quick-action="nav">
+            <span class="a-title">Navigate to seat</span>
+            <span class="a-sub">Section, row, fastest gate</span>
+          </button>
+          <button type="button" class="action" data-quick-action="access">
+            <span class="a-title">Accessible route</span>
+            <span class="a-sub">Step-free + quiet zones</span>
+          </button>
+          <button type="button" class="action" data-quick-action="transit">
+            <span class="a-title">Transit &amp; parking</span>
+            <span class="a-sub">Live delays, rideshare</span>
+          </button>
+          <button type="button" class="action" data-quick-action="green">
+            <span class="a-title">Green route</span>
+            <span class="a-sub">Lowest-carbon option</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- OPS LENS -->
+    <section id="lens-ops" class="grid" aria-label="Operations view" hidden>
+      <div class="card">
+        <div class="card-h">
+          <div>
+            <p class="card-eyebrow">Command center</p>
+            <h2 class="card-title">Live ops feed</h2>
+          </div>
+        </div>
+
+        <div class="feed-item">
+          <div class="feed-top"><span class="sev" data-severity="high">High</span><span class="feed-loc">Gate B · 17:58</span></div>
+          <p class="feed-title">Queue exceeding 15-min threshold</p>
+          <p class="feed-ai"><b>AI summary:</b> Turnstile throughput dropped 30% after a scanner fault at lane 3. Six radio reports correlate. Recommend redirecting arrivals to Gate F and dispatching a technician.</p>
+        </div>
+        <div class="feed-item">
+          <div class="feed-top"><span class="sev" data-severity="medium">Medium</span><span class="feed-loc">Concourse B · 17:52</span></div>
+          <p class="feed-title">Concession line backing into walkway</p>
+          <p class="feed-ai"><b>AI summary:</b> Camera analytics flag a 40m queue outside Stand 12 blocking through-traffic. Pattern matches last home game at this kickoff time.</p>
+        </div>
+        <div class="feed-item">
+          <div class="feed-top"><span class="sev" data-severity="low">Low</span><span class="feed-loc">Lot C · 17:45</span></div>
+          <p class="feed-title">Rideshare pickup congestion easing</p>
+          <p class="feed-ai"><b>AI summary:</b> Wait times down from 12 to 5 minutes after the AI-suggested pickup zone split took effect at 17:30.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div>
+            <p class="card-eyebrow">Decision support</p>
+            <h2 class="card-title">Recommendations</h2>
+          </div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><p class="kpi-label">Occupancy</p><p class="kpi-val">71%</p></div>
+          <div class="kpi"><p class="kpi-label">Avg. gate wait</p><p class="kpi-val warn">11 min</p></div>
+          <div class="kpi"><p class="kpi-label">Open incidents</p><p class="kpi-val warn">3</p></div>
+        </div>
+        <button type="button" class="gen-btn" id="gen-rec-btn">Generate recommendation</button>
+        <div class="rec-card" id="rec-card" aria-live="polite"></div>
+        <button type="button" class="gen-btn" id="gen-brief-btn" style="margin-top:10px">Draft volunteer briefing</button>
+        <div class="rec-card" id="brief-card" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
 </div>
 
-<script>
-function setLens(which){
-  document.getElementById('lens-fan').classList.toggle('hidden', which!=='fan');
-  document.getElementById('lens-ops').classList.toggle('hidden', which!=='ops');
-  document.getElementById('btn-fan').classList.toggle('active', which==='fan');
-  document.getElementById('btn-ops').classList.toggle('active', which==='ops');
-}
-
-const quickResponses = {
-  nav: "Section 214, Row 12 is fastest from Gate F. Enter, take the north escalator, then Concourse D — 6 min from here, avoiding the Gate B queue entirely.",
-  access: "Step-free path from Gate F via the accessible lift at Concourse D. There's a sensory-friendly quiet room near Section 130 if you need a break before kickoff.",
-  transit: "Metro Line 2 is running 8 min behind schedule. NJ Transit rail is on time and less crowded right now. Rideshare pickup is fastest from Lot C, zone 2.",
-  green: "Lowest-carbon option from your location: NJ Transit rail + a 6-min walk. That's roughly 4.2 kg CO2 saved versus driving alone today."
-};
-const quickLabels = {
-  nav:"Where's my seat from here?", access:"I need a step-free, quiet route.",
-  transit:"How's transit looking right now?", green:"What's the greenest way to get in?"
-};
-
-function appendBubble(text, cls){
-  const body = document.getElementById('chat-body');
-  const div = document.createElement('div');
-  div.className = 'bubble ' + cls;
-  div.innerHTML = cls==='ai' ? '<b>FanFlow:</b> ' + text : text;
-  body.appendChild(div);
-  body.scrollTop = body.scrollHeight;
-}
-
-function quickAsk(key){
-  appendBubble(quickLabels[key], 'user');
-  setTimeout(()=>appendBubble(quickResponses[key], 'ai'), 350);
-}
-
-function sendChat(){
-  const input = document.getElementById('chat-in');
-  const val = input.value.trim();
-  if(!val) return;
-  appendBubble(val, 'user');
-  input.value = '';
-  setTimeout(()=>appendBubble("Got it — pulling the latest gate, transit, and accessibility data for that now. Your route has been updated on the map and sent to your phone.", 'ai'), 400);
-}
-
-const recs = [
-  '<span class="rec-tag">Scenario · Gate congestion</span>Open auxiliary Gate H and reassign 4 stewards from Lot C (currently at 40% capacity). Projected to cut Gate B wait from 18 to under 9 minutes within 12 minutes of action.',
-  '<span class="rec-tag">Scenario · Weather shift</span>Forecast shows rain arriving at 19:15, overlapping the halftime concourse surge. Recommend pre-positioning umbrellas at merchandise stands now and pushing a 15-minute-early halftime advisory to concession staff.',
-  '<span class="rec-tag">Scenario · Post-match egress</span>68% of ticket-holders are parked in Lot C. Recommend staggering gate release by section (upper bowl first) to prevent a Lot C bottleneck matching last week\'s 35-minute egress delay.'
-];
-let recIdx = 0;
-function generateRec(){
-  const el = document.getElementById('rec-card');
-  el.classList.add('show');
-  el.innerHTML = recs[recIdx % recs.length];
-  recIdx++;
-}
-
-const briefs = [
-  '<span class="rec-tag">Shift briefing · Gate F volunteers, 18:00</span>Expect elevated arrivals as Gate B traffic reroutes here — stay alert for step-free requests. Quiet room near Section 130 is open. Most-asked question today: nearest accessible restroom (Concourse D ramp).',
-  '<span class="rec-tag">Shift briefing · Concourse B team, 18:00</span>Stand 12 queue is trending long at this kickoff time — flag if it blocks the walkway. Rideshare pickup zone 2 is now the fastest option; direct fans there if asked about post-match transport.'
-];
-let briefIdx = 0;
-function generateBrief(){
-  const el = document.getElementById('brief-card');
-  el.classList.add('show');
-  el.innerHTML = briefs[briefIdx % briefs.length];
-  briefIdx++;
-}
-</script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
